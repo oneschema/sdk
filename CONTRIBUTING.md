@@ -1,10 +1,11 @@
 # Contributing
 
-This is a Yarn workspaces monorepo. Use Node 24.22.1 or newer 24.x (the floor
-CI requires) and enable Corepack before installing dependencies from the
-repository root:
+This is a Yarn workspaces monorepo. Use Node 26.15.1 or newer 26.x (the floor
+CI requires). Node 26 does not bundle Corepack; install and enable it before
+installing dependencies from the repository root:
 
 ```sh
+npm install --global --ignore-scripts corepack@0.37.0
 corepack enable
 yarn install
 ```
