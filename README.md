@@ -7,6 +7,9 @@
 
 This repository contains tools to help you embed OneSchema products into your application.
 
+If you use Node.js to install or build an application that uses the SDK, Node.js
+22 or newer is supported. This applies to Node.js tooling, not to browsers.
+
 ## OneSchema Importer
 
 - [📑 Importer](https://github.com/oneschema/sdk/tree/main/packages/importer),
