@@ -10,7 +10,7 @@
 //      publish, for every wrapper;
 //   3. a consumer installing only the published `@oneschema/angular` tarball
 //      gets the current core from the registry;
-//   4. the Angular entry point is consumable: its partial-Ivy bundle links
+//   4. the installed entry points load. The Angular partial-Ivy bundle links
 //      with the Angular linker and exports the public API.
 //
 // Run with `yarn check:install`.
@@ -203,8 +203,29 @@ try {
     }
   }
 
-  // 4: the installed Angular entry point links and exposes the public API.
   if (install.status === 0) {
+    for (const name of tarballs.keys()) {
+      if (name === "@oneschema/angular") continue
+
+      const load = run(
+        "node",
+        [
+          "--input-type=module",
+          "--eval",
+          "import { createRequire } from 'node:module'; " +
+            "const name = process.argv[1]; " +
+            "createRequire(import.meta.url)(name); await import(name);",
+          name,
+        ],
+        { cwd: packedProject, capture: true },
+      )
+      if (load.status === 0) {
+        console.log(`ok  ${name} loads via require and import`)
+      } else {
+        failures.push(`${name} entry point failed to load: ${load.stderr.trim()}`)
+      }
+    }
+
     const angularFailure = checkAngularEntryPoint(
       join(packedProject, "node_modules/@oneschema/angular"),
     )
@@ -216,7 +237,7 @@ try {
       )
     }
   } else {
-    console.log("skip Angular entry point check: the packed install did not resolve")
+    console.log("skip entry point checks: the packed install did not resolve")
   }
 } finally {
   await rm(workDirectory, { recursive: true, force: true })

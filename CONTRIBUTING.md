@@ -1,10 +1,12 @@
 # Contributing
 
-This is a Yarn workspaces monorepo. Use Node 24.22.1 or newer 24.x (the floor
-CI requires) and enable Corepack before installing dependencies from the
-repository root:
+This is a Yarn workspaces monorepo. SDK consumers are supported on Node.js 22
+or newer. Use Node.js 26.15.1 or newer 26.x for development, matching CI and
+release jobs. Node.js 26 does not bundle Corepack, so install and enable it
+before installing dependencies from the repository root:
 
 ```sh
+npm install --global --ignore-scripts corepack@0.37.0
 corepack enable
 yarn install
 ```
@@ -40,8 +42,10 @@ yarn check
 Build before linting or checking a fresh checkout. The Angular workspace maps `@oneschema/importer` to `packages/importer/dist/index.d.mts`, which the core build generates; without it, Angular's type check reports TS2307. Wrapper ESLint checks in `yarn fix` also resolve built core packages. The root `yarn build` builds dependencies first, matching CI's build-before-check order. If resolution errors persist after building, investigate them rather than assuming they are build-order issues.
 
 CI runs `yarn build`, `yarn check:packages`, `yarn check:ranges`,
-`yarn check:install`, `yarn check`, and `yarn test:ci` on every pull request,
-plus actionlint, zizmor, and a bundle-size report comment. The release workflow runs
+`yarn check`, and `yarn test:ci` on Node.js 26 on every pull request,
+plus actionlint, zizmor, and a bundle-size report comment. It then uses Node.js 22
+to smoke-install all packed packages, load their public entry points, and run
+the importer unit tests against the build. The release workflow runs
 `check:ranges` and `check:install` in a separate read-only `verify` job that the
 publish job depends on, and `yarn release` re-runs `check:ranges` before
 `changeset publish`.

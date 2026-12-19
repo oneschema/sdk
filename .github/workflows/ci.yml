@@ -22,14 +22,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enable Corepack
-        run: corepack enable
-
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: ^24.22.1
-          cache: yarn
+          node-version: ^26.15.1
+          package-manager-cache: false
+
+      - name: Install and enable Corepack
+        run: |
+          npm install --global --ignore-scripts corepack@0.37.0
+          corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable
@@ -43,14 +45,22 @@ jobs:
       - name: Check internal dependency ranges
         run: yarn run check:ranges
 
-      - name: Smoke install packed tarballs
-        run: yarn run check:install
-
       - name: Check packages
         run: yarn run check
 
       - name: Run tests
         run: yarn run test:ci
+
+      - name: Set up minimum supported Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.x
+          package-manager-cache: false
+
+      - name: Verify SDK consumers on Node.js 22
+        run: |
+          node scripts/smoke-install.mjs
+          node --test packages/importer/test/importer.test.cjs
 
   typos:
     name: Spelling (typos)
@@ -123,14 +133,16 @@ jobs:
           path: base
           persist-credentials: false
 
-      - name: Enable Corepack
-        run: corepack enable
-
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: ^24.22.1
-          cache: yarn
+          node-version: ^26.15.1
+          package-manager-cache: false
+
+      - name: Install and enable Corepack
+        run: |
+          npm install --global --ignore-scripts corepack@0.37.0
+          corepack enable
 
       - name: Install and build pull request
         run: yarn install --immutable && yarn build
@@ -138,10 +150,8 @@ jobs:
       - name: Set up Node.js for base
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: ^24.22.1
-
-      - name: Enable Corepack for base
-        run: corepack enable
+          node-version: ^26.15.1
+          package-manager-cache: false
 
       - name: Install and build base
         working-directory: base
@@ -163,10 +173,8 @@ jobs:
       - name: Restore pull request Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: ^24.22.1
-
-      - name: Enable Corepack for pull request
-        run: corepack enable
+          node-version: ^26.15.1
+          package-manager-cache: false
 
       - name: Generate bundle-size JSON report
         run: node scripts/bundle-size.mjs base > bundle-size-report.json
